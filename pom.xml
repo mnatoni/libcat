@@ -1,0 +1,548 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    This file is part of libcat
+    Copyright (C) MMXXV Lowbrow Software Development
+
+    libcat is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    libcat is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with libcat.  If not, see <http://www.gnu.org/licenses/>.
+ -->
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Artifact coordinates -->
+    <groupId>org.lsd</groupId>
+    <artifactId>libcat</artifactId>
+    <version>0.8.0</version>
+    <packaging>war</packaging>
+
+    <!-- Colophon -->
+    <name>libcat</name>
+    <description>
+        A small web application for managing library indexes
+    </description>
+    <url>http://www.lsd.org/projects/libcat</url>
+    <inceptionYear>2025</inceptionYear>
+    <organization>
+        <name>Lowbrow Software Development</name>
+        <url>https://www.lsd.org/</url>
+    </organization>
+    <developers>
+        <developer>
+            <id>mnatoni</id>
+            <name>Marco Natoni</name>
+            <email>marco@lsd.com</email>
+            <roles>
+                <role>architect</role>
+                <role>developer</role>
+            </roles>
+            <timezone>Europe/Rome</timezone>
+            <properties>
+                <picUrl>https://www.linkedin.com/in/marconatoni/detail/photo/</picUrl>
+            </properties>
+        </developer>
+    </developers>
+
+    <!-- Properties -->
+    <properties>
+        <!-- General properties -->
+        <java.version>25</java.version>
+        <encoding>UTF-8</encoding>
+        <maven.compiler.source>${java.version}</maven.compiler.source>
+        <maven.compiler.target>${java.version}</maven.compiler.target>
+        <project.build.sourceEncoding>${encoding}</project.build.sourceEncoding>
+        <project.report.sourceEncoding>${encoding}</project.report.sourceEncoding>
+        <copyright.year>MMXXV</copyright.year>
+        <!--
+            The web context identifier for the built artifact, that in turn drives to choose of the configuration set
+            and the qualification of the transaction logging.
+            It is possible to overwrite this property using the mvn command line parameter
+                -Dcontext.id=<string>
+         -->
+        <context.id>libcat</context.id>
+        <!-- Path to the home directory -->
+        <!--
+            The home directory is a folder in the local file-system where all the files related to the set of web
+            applications served by the same application server resides. These files are primarily the properties files
+            and the logs, but the working directory (ie: the temporary folder, when required) may live in the home
+            directory as well as the other ones.
+            This property can be overwritten by the mvn command line parameter -Dhome.dir.path=<path>
+        -->
+        <home.dir.path>./lib/home</home.dir.path>
+        <!-- Plugin versions -->
+        <enforcer-plugin.version>3.6.2</enforcer-plugin.version>
+        <buildnumber-plugin.version>3.2.1</buildnumber-plugin.version>
+        <compiler-plugin.version>3.14.1</compiler-plugin.version>
+        <war-plugin.version>3.5.0</war-plugin.version>
+        <resource-plugin.version>3.3.1</resource-plugin.version>
+        <javadoc-plugin.version>3.12.0</javadoc-plugin.version>
+        <wildfly-plugin.version>5.1.5.Final</wildfly-plugin.version>
+        <!-- Jakarta dependency versions -->
+        <ws-rs.version>4.0.0</ws-rs.version>
+        <validation-api.version>3.1.1</validation-api.version>
+        <json-bind-api.version>3.0.1</json-bind-api.version>
+        <enterprise-cdi.version>4.1.0</enterprise-cdi.version>
+        <persistence.version>3.2.0</persistence.version>
+        <!-- Dependency versions -->
+        <jakartaee-api.version>10.0.0</jakartaee-api.version>
+        <lombok.version>1.18.42</lombok.version>
+        <microprofile-openapi-api.version>4.1</microprofile-openapi-api.version>
+        <microprofile-config-api.version>3.1</microprofile-config-api.version>
+        <smallrye-config.version>3.13.4</smallrye-config.version>
+        <hibernate.version>7.1.2.Final</hibernate.version>
+        <commons-io.version>2.16.1</commons-io.version>
+        <logback.version>1.5.21</logback.version>
+        <!-- Maven plugin related properties -->
+        <maven.required.version>3.9.11</maven.required.version>
+        <maven.test.skip>true</maven.test.skip>
+        <maven.plugin.validation>VERBOSE</maven.plugin.validation>
+        <!-- Wildfly related properties -->
+        <wildfly.version>38.0.0.Final</wildfly.version>
+        <wildfly.admin.username>admin</wildfly.admin.username>
+        <!--
+            For security reasons, this  ̶p̶a̶s̶s̶w̶o̶r̶d̶ watchword SHALL be changed via the Maven command line parameter
+                -Dwildfly.admin.sisma=<string>
+          -->
+        <wildfly.admin.sisma>admin</wildfly.admin.sisma>
+        <!--
+            The TCP port the application server will listen on when executed within the Maven wildfly plugin.
+            It is possible to overwrite this property using the mvn command line parameter
+                -Dtcp.port=<unsigned integer>
+         -->
+        <http.port>8080</http.port>
+        <!--
+            The home directory is a folder in the local file-system where the configuration and the log files are
+            saved. It can also contain the working directory and other materials, such as the keystores and so on, but
+            that does not affect the application building phase.
+            Notice: The home directory shall contains the 'cfg', the 'tmp', the 'lib' and the 'log' subdirectories.
+            It is possible to overwrite this property using the mvn command line parameter
+                -Dhome.dir=<path>
+         -->
+        <home.dir>./lib/home</home.dir>
+        <!--
+            Parameters to establish a connection to a DBMS when the application is executed by the Wildfly Maven
+            plugin. Usually, a simple file-based H2 database is used: the data file is in the library under the home
+            directory, the username is simply 'sa' and no host name or  ̶p̶a̶s̶s̶w̶o̶r̶d̶ watchword is required.
+            Anyway, this configuration can be complicated as needed.
+         -->
+        <!--        <dbms.host.name>localhost</dbms.host.name>-->
+        <!--        <dbms.schema.name>libcat</dbms.schema.name>-->
+        <dbms.username>sa</dbms.username>
+        <!--        <dbms.sisma>a_very_complicated_ ̶p̶a̶s̶s̶w̶o̶r̶d̶_watchword</dbms.sisma>-->
+    </properties>
+
+    <!-- Source Code Management -->
+    <scm>
+        <url>scm:git:file://./.git</url>
+        <connection>scm:git:file://./.git</connection>
+        <developerConnection>scm:git:file://./.git</developerConnection>
+    </scm>
+
+    <!-- Build directives -->
+    <build>
+        <finalName>${project.artifactId}-${project.version}</finalName>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+            </resource>
+            <resource>
+                <directory>src/main/resources/filtered</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>**/*.properties</include>
+                    <include>**/*.xml</include>
+                </includes>
+            </resource>
+        </resources>
+        <plugins>
+            <plugin>
+                <!--
+                    The Loving Iron Fist of Maven. The Enforcer plugin provides goals to control certain
+                    environmental constraints such as Maven version, JDK version, and OS family along with many more
+                    built-in rules and user created rules.
+                    https://maven.apache.org/plugins/maven-enforcer-plugin/
+                 -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <version>${enforcer-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>enforce-maven</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <requireMavenVersion>
+                                    <version>${maven.required.version}</version>
+                                </requireMavenVersion>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <!--
+                    The Compiler Plugin is used to compile the sources of your project.
+                    https://maven.apache.org/plugins/maven-compiler-plugin/
+                 -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${compiler-plugin.version}</version>
+            </plugin>
+            <plugin>
+                <!--
+                     This mojo is designed to get a unique build number for each time you build your project. So
+                     while your version may remain constant at 1.0-SNAPSHOT for many iterations until release, you
+                     will have a build number that can uniquely identify each build during that time. The build
+                     number is obtained from scm. You can then place that build number in metadata, which can be
+                     accessed from your app, if desired.
+                     https://www.mojohaus.org/buildnumber-maven-plugin/
+                 -->
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>buildnumber-maven-plugin</artifactId>
+                <version>${buildnumber-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>create</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <doCheck>false</doCheck>
+                    <doUpdate>false</doUpdate>
+                    <shortRevisionLength>5</shortRevisionLength>
+                </configuration>
+            </plugin>
+            <plugin>
+                <!--
+                    The WAR Plugin is responsible for collecting all artifact dependencies, classes and resources of
+                    the web application and packaging them into a web application archive.
+                    https://maven.apache.org/plugins/maven-war-plugin/
+                 -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <version>${war-plugin.version}</version>
+                <configuration>
+                    <failOnMissingWebXml>false</failOnMissingWebXml>
+                    <webResources>
+                        <resource>
+                            <!--
+                                Inserts the properties directly in the deployment description file (i.e. the context.id
+                                property).
+                             -->
+                            <directory>src/main/webapp/WEB-INF</directory>
+                            <filtering>true</filtering>
+                            <includes>
+                                <include>jboss-web.xml</include>
+                                <include>jboss-deployment-structure.xml</include>
+                                <include>web.xml</include>
+                            </includes>
+                            <targetPath>/WEB-INF</targetPath>
+                        </resource>
+                        <resource>
+                            <!-- Inserts the context id directly in the OpenAPI microprofile configuration. -->
+                            <directory>src/main/webapp/META-INF</directory>
+                            <filtering>true</filtering>
+                            <includes>
+                                <include>microprofile-config.properties</include>
+                            </includes>
+                            <targetPath>/META-INF</targetPath>
+                        </resource>
+                        <resource>
+                            <!-- Replaces the context id in the swagger initialization script. -->
+                            <directory>src/main/webapp/swagger-ui</directory>
+                            <filtering>true</filtering>
+                            <includes>
+                                <include>swagger-initializer.js</include>
+                            </includes>
+                            <targetPath>/swagger-ui</targetPath>
+                        </resource>
+                        <resource>
+                            <!-- Inserts the last version of the logo in the web content. -->
+                            <directory>lib/pict</directory>
+                            <includes>
+                                <include>logo.png</include>
+                            </includes>
+                            <targetPath>images</targetPath>
+                        </resource>
+                    </webResources>
+                    <archive>
+                        <!--
+                            The Maven Archiver is mainly used by plugins to handle packaging. The version numbers
+                            referenced in the Since column on this page are the version of the Maven Archiver component
+                            - not for any specific plugin. To see which version of Maven Archiver a plugin uses, go to
+                            the site for that plugin.
+                            https://maven.apache.org/shared/maven-archiver/index.html
+                         -->
+                        <manifest>
+                            <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+                        </manifest>
+                        <manifestEntries>
+                            <Build-Jdk>${java.version}</Build-Jdk>
+                            <Build-Time>${maven.build.timestamp}</Build-Time>
+                            <Implementation-Build>${buildNumber}</Implementation-Build>
+                        </manifestEntries>
+                    </archive>
+                </configuration>
+            </plugin>
+            <plugin>
+                <!--
+                    The Resources Plugin handles the copying of project resources to the output directory.  There are
+                    two different kinds of resources: main resources and test resources.  The difference is that the
+                    main resources are the resources associated with the main source code while the test resources are
+                    associated with the test source code. Thus, this allows the separation of resources for the main
+                    source code and its unit tests.
+                    https://maven.apache.org/plugins/maven-resources-plugin/
+                 -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>${resource-plugin.version}</version>
+                <configuration>
+                    <encoding>${encoding}</encoding>
+                    <propertiesEncoding>${encoding}</propertiesEncoding>
+                    <!--
+                        A small trick to inject the Maven project group identifier as the prefix of the key of the
+                        home directory property in the LogBack configuration: Since the '${...}' pattern is used as
+                        delimiter for variable expansion either by LogBack and Maven, this will avoid the usage by
+                        the second one, letting easier the nested substitution.
+                        See the logback.xml file in the filtered resource to see it at work,
+                     -->
+                    <escapeString>\</escapeString>
+                </configuration>
+            </plugin>
+            <plugin>
+                <!--
+                    The Javadoc Plugin uses the Javadoc tool to generate javadocs for the specified project.
+                    https://maven.apache.org/plugins/maven-javadoc-plugin/
+                 -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>${javadoc-plugin.version}</version>
+                <configuration>
+                    <outputDirectory>${project.basedir}/doc/jdocs</outputDirectory>
+                    <bottom>
+                        <![CDATA[Copyright ${copyright.year}, <a href="http://www.linkverse.com">Tinexta Infocert<a>]]>
+                    </bottom>
+                    <sourceFileExcludes>
+                        <sourceFileExclude>**/target/**/*.java</sourceFileExclude>
+                    </sourceFileExcludes>
+                    <excludePackageNames>${project.groupId}.oneshot.model.obs</excludePackageNames>
+                </configuration>
+            </plugin>
+            <plugin>
+                <!--
+                    The wildfly-maven-plugin is used to provision a server or Bootable JAR (an executable fat JAR)
+                    using Galleon, package your application in Galleon provisioned server, deploy, redeploy, undeploy
+                    or run your application. You can also deploy or undeploy artifacts, such as JDBC drivers, and add
+                    or remove resources. There is also the ability to execute CLI commands.
+                    https://docs.wildfly.org/wildfly-maven-plugin/
+                 -->
+                <groupId>org.wildfly.plugins</groupId>
+                <artifactId>wildfly-maven-plugin</artifactId>
+                <version>${wildfly-plugin.version}</version>
+                <configuration>
+                    <offline>true</offline>
+                    <version>${wildfly.version}</version>
+                    <server-config>standalone.xml</server-config>
+                    <debug>true</debug>
+                    <javaOpts>-Djboss.http.port=${http.port}</javaOpts>
+                    <add-user>
+                        <users>
+                            <user>
+                                <username>${wildfly.admin.username}</username>
+                                <password>${wildfly.admin.sisma}</password>
+                            </user>
+                        </users>
+                    </add-user>
+                    <commands>
+                        <command>
+                            /system-property=resteasy.preferJacksonOverJsonB:add(value=false)
+                            /system-property=${project.groupId}.home.dir:add(value="${home.dir}")
+                            /extension=org.wildfly.extension.microprofile.openapi-smallrye:add()
+                            /subsystem=microprofile-openapi-smallrye:add()
+                            /subsystem=datasources/data-source=dexter:add(jndi-name="java:/datasources/dexter",driver-name="h2",connection-url="jdbc:h2:${home.dir}/lib/dexter.dat",user-name="${dbms.username}")
+                        </command>
+                    </commands>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+
+    <!-- Dependencies -->
+    <dependencies>
+
+        <!-- Platform -->
+        <dependency>
+            <!--
+                Jakarta REST-ful Web Services.
+                https://jakarta.ee/
+             -->
+            <groupId>jakarta.ws.rs</groupId>
+            <artifactId>jakarta.ws.rs-api</artifactId>
+            <version>${ws-rs.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <!--
+                Constrain once, validate everywhere. :-)
+                Ok, this is needed because @NotNull.
+                https://beanvalidation.org/
+             -->
+            <groupId>jakarta.validation</groupId>
+            <artifactId>jakarta.validation-api</artifactId>
+            <version>${validation-api.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <!--
+                Jakarta JSON Binding is a standard binding layer for converting Java objects to/from JSON documents.
+                https://jakartaee.github.io/jsonb-api/
+             -->
+            <groupId>jakarta.json.bind</groupId>
+            <artifactId>jakarta.json.bind-api</artifactId>
+            <version>${json-bind-api.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <!--
+                Contexts and Dependency Injection for Java EE (CDI) 1.0 was introduced as part of the Java EE 6
+                platform, and has quickly become one of the most important and popular components of the platform.
+                CDI defines a powerful set of complementary services that help improve the structure of application
+                code.
+                https://www.cdi-spec.org/
+             -->
+            <groupId>jakarta.enterprise</groupId>
+            <artifactId>jakarta.enterprise.cdi-api</artifactId>
+            <version>${enterprise-cdi.version}</version>
+        </dependency>
+
+
+        <!-- Coding -->
+        <dependency>
+            <!--
+                Project Lombok is a java library that automatically plugs into your editor and build tools, spicing
+                up your java. Never write another getter or equals method again, with one annotation your class has a
+                 fully featured builder, Automate your logging variables, and much more.
+                https://projectlombok.org/
+             -->
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>${lombok.version}</version>
+            <scope>provided</scope>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <!--
+                MicroProfile OpenAPI provides a way for developers to automatically generate and serve
+                OpenAPI-compliant documentation for RESTful APIs in their applications. It allows applications to
+                expose structured API documentation, which can be accessed via a defined endpoint, making it easier
+                for developers and external systems to understand and interact with the API.
+                https://microprofile.io/specifications/open-api/
+             -->
+            <groupId>org.eclipse.microprofile.openapi</groupId>
+            <artifactId>microprofile-openapi-api</artifactId>
+            <version>${microprofile-openapi-api.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Configuration -->
+        <dependency>
+            <!--
+                The MicroProfile Config API can be used by applications as a single API that can retrieve
+                configuration information from different sources.
+                https://download.eclipse.org/microprofile/microprofile-config-3.0/microprofile-config-spec-3.0.html
+             -->
+            <groupId>org.eclipse.microprofile.config</groupId>
+            <artifactId>microprofile-config-api</artifactId>
+            <version>${microprofile-config-api.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <!--
+                SmallRye Config is a library that provides a way to configure applications, frameworks and containers.
+                It is used in applications servers like WildFly, Open Liberty and TomEE or frameworks like Quarkus.
+                It can also be used completely standalone in any Java application, which makes it a very flexible
+                library. It follows the MicroProfile Config specification to provide the initial config foundations
+                and expands with it own concepts to cover a wide range of use cases observed in the configuration space.
+                https://smallrye.io/smallrye-config/Main/
+             -->
+            <groupId>io.smallrye.config</groupId>
+            <artifactId>smallrye-config</artifactId>
+            <version>${smallrye-config.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Persistence -->
+        <dependency>
+            <!--
+                Hibernate makes relational data visible to a program written in Java, in a natural and type-safe
+                form, making it easy to write complex queries and work with their results, letting the program easily
+                synchronize changes made in memory with the database, respecting the ACID properties of transactions,
+                and allowing performance optimizations to be made after the basic persistence logic has already been
+                written.
+                https://hibernate.org/orm
+             -->
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-core</artifactId>
+            <version>${hibernate.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <!--
+                Jakarta Persistence defines a standard for management of persistence and object/relational mapping in
+                Java(R) environments.
+                https://github.com/jakartaee/persistence
+             -->
+            <groupId>jakarta.persistence</groupId>
+            <artifactId>jakarta.persistence-api</artifactId>
+            <version>${persistence.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Utils -->
+        <dependency>
+            <!--
+                The Apache Commons IO library contains utility classes, stream implementations, file filters, file
+                comparators, endian transformation classes, and much more.
+                https://commons.apache.org/proper/commons-io/
+            -->
+            <groupId>commons-io</groupId>
+            <artifactId>commons-io</artifactId>
+            <version>${commons-io.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Logging -->
+        <dependency>
+            <!-- Core implementation of Logback, a reliable, generic, fast and flexible logging framework. -->
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-core</artifactId>
+            <version>${logback.version}</version>
+        </dependency>
+        <dependency>
+            <!--
+                Implementation of the SLF4J API for Logback, a reliable, generic, fast and flexible logging framework.
+             -->
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <version>${logback.version}</version>
+        </dependency>
+    </dependencies>
+
+</project>

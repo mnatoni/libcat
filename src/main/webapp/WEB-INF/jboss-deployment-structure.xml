@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    This file is part of libcat
+    Copyright (C) MMXXV Lowbrow Software Development
+
+    libcat is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    libcat is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with libcat.  If not, see <http://www.gnu.org/licenses/>.
+ -->
+<jboss-deployment-structure>
+    <deployment>
+        <!--
+            'exclude-subsystem' prevents a subsystems deployment unit processors running on a deployment which gives
+            basically the same effect as removing the subsystem, but it only affects single deployment.
+         -->
+        <exclude-subsystems>
+            <subsystem name="logging"/>
+        </exclude-subsystems>
+        <dependencies>
+            <module name="jakarta.ws.rs.api" /><!-- version: 4.0.0 -->
+            <module name="jakarta.validation.api" /><!-- version: 3.1.1 -->
+            <module name="jakarta.json.bind.api" /><!-- version: 3.0.1 -->
+            <module name="jakarta.enterprise.api" /><!-- version: 4.1.0 -->
+            <module name="org.eclipse.microprofile.config.api" /><!-- version: 3.1 -->
+            <module name="org.eclipse.microprofile.openapi.api" /><!-- version: 4.1 -->
+            <module name="io.smallrye.config" /><!-- version: 3.13.4 -->
+            <module name="org.hibernate" /><!-- version: 7.1.2 -->
+            <module name="jakarta.persistence.api" /><!-- version: 3.2.0 -->
+            <module name="org.apache.commons.io" export="true" /><!-- 2.16.1 -->
+        </dependencies>
+    </deployment>
+</jboss-deployment-structure>

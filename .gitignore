@@ -1,0 +1,8 @@
+target/
+.mvn/
+.idea/
+lib/home/dat/
+lib/home/log/
+lib/home/tmp/
+lib/test/reports/
+deps.txt

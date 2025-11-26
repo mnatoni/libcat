@@ -1,0 +1,9 @@
+- [How to map a map JSON column to Java Object with JPA](https://stackoverflow.com/questions/25738569/how-to-map-a-map-json-column-to-java-object-with-jpa)
+- [JPA Quickstart example with Hibernate, Lombok and H2](https://lucaciresearch.net/blog/2021/jpa-hibernate.html)
+- [Composite Primary Keys in JPA](https://www.baeldung.com/jpa-composite-primary-keys)
+- [WildFly Basic Auth with Elytron](file:///C:/Users/ICI0120/Progetti/LSD/libcat/doc/kbase/Bekwam%20Courses%20-%20WildFly%20Basic%20Auth%20with%20Elytron.htm)
+- [Create Persistence Unit without the persistence.xml file](https://dev.to/sohailshah/create-persistence-unit-without-the-persistencexml-file-3lh8)
+- [Introduction to Jakarta Persistence 3.2](file:///C:/Users/ICI0120/Progetti/Research/dexter/doc/kbase/Introduction%20to%20Jakarta%20Persistence%203.2%20_%20Baeldung.htm)
+- [Using Credential Stores to Replace Clear Text Passwords With WildFly](https://www.wildfly.org/guides/security-credential-store-for-passwords/)
+- [Defining datasources in wildfly31 standalone.xml file using credential-reference to refer passwords](https://stackoverflow.com/questions/78510415/defining-datasources-in-wildfly31-standalone-xml-file-using-credential-reference)
+- 

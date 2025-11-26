@@ -1,0 +1,22 @@
+${wildfly-install-dir}/bin/add-user.sh
+${wildfly-install-dir}/bin/jboss-cli.sh
+
+
+
+
+/system-property=resteasy.preferJacksonOverJsonB:add(value=false)
+/system-property=org.lsd.home.dir:add(value="/home/marco/Progetti/libcat/lib/home/")
+/extension=org.wildfly.extension.microprofile.openapi-smallrye:add()
+/subsystem=microprofile-openapi-smallrye:add()
+/subsystem=elytron/credential-store=myCredStore:add( \
+    location=mycredstore.cs, \
+    relative-to=jboss.server.config.dir, \
+    credential-reference={clear-text=StorePassword}, \
+    create=true)
+/subsystem=elytron/credential-store=myCredStore:add-alias(alias=kspass, secret-value=secret)
+/subsystem=datasources/data-source=libcat:add( \
+    jndi-name="java:/datasources/libcat", \
+    driver-name="h2", \
+    connection-url="jdbc:h2:/home/marco/Progetti/libcat/lib/home/dat/libcat", \
+    user-name="sa", \
+    credential-reference={alias=kspass, store=myCredStore})
